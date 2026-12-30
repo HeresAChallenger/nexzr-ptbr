@@ -10,7 +10,7 @@ Use um dos [formulários](../../issues/new/choose). Um erro por relato facilita 
 
 Os textos ficam na pasta `ferramentas`:
 
-- `textos.py`: legendas da abertura (início e fim em segundos da faixa 17 do CD; `|` quebra a linha) e letreiros da equipe
+- `textos.py`: legendas da abertura e da decolagem (início e fim em segundos das faixas 17 e 15 do CD; `|` quebra a linha) e letreiros da equipe
 - `menus.py`: tela de título e opções
 - `fim.py`: créditos finais
 

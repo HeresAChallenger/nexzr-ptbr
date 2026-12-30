@@ -15,24 +15,25 @@ def fonte(chars,arq='6x10',GH=10):
         a,b=cols[0],cols[-1]
         G.append((b-a+2,[sum(q[x]<<(7-(x-a)) for x in range(a,b+1)) for q in r]))
     return G
-def ex(e,s):
-    y=64+(ALTURA_HANGAR if s>=HANGAR else 200)
-    if len(e)<2: e=[(0,0)]+e
-    return f' .byte {y&255},{y>>8},'+','.join(f'{a},{b}' for a,b in e)+'\n'
-def dados(cues,quadro):
+CAIXAS=[]
+def dados(cues,quadro,vram,baixo=1e9):
+    """vram(ini,fim,n) devolve n padroes (endereco/64) livres durante a fala"""
     ch=sorted({c for q in cues for c in q[2] if c!='|'});G=dict(zip(ch,fonte(ch)));ix={c:i for i,c in enumerate(ch)}
     o=['cues:'];ant=0
     for s,e,t in cues:
-        L=t.split('|');n=len(L);assert n<=3,t
-        rows={1:[5],2:[1,11],3:[0,10,20]}[n];b=[];md=int(s>=CONTORNO)
-        if md: rows={1:[17],2:[4,17]}[n]
-        ext=[]
-        for l,r in zip(L,rows):
-            w=sum(G[c][0] for c in l)-1;assert w<=248,(w,l)
-            if md: x=(256-w)//2;c0=(x-1)//16;ext.append((c0+16*(r>=16),(x+w)//16-c0+1))
-            b+=[0xfe,(256-w)//2,r]+[ix[c] for c in l]
+        L=t.split('|');assert len(L)<=2,t
+        cel=set();b=[];cx=[]
+        for l,r in zip(L,[17] if len(L)==1 else [5,17]):
+            w=sum(G[c][0] for c in l)-1;assert w<=240,(w,l);x=(256-w)//2;dx=0
+            if s>=baixo: assert w<=157,l;x=33+(158-w)//2;dx=16
+            cel|={c+16*(r>=16) for c in range((x-1)//16,(x+w)//16+1)}
+            cx.append((x+dx,r,w));b+=[0xfe,x,r]+[ix[c] for c in l]
         a,z=quadro(s)-5,quadro(e);assert a>=ant-8,t;ant=z
-        o.append(f' .word {a},{z}\n .byte {md}\n'+(ex(ext,s) if md else '')+' .byte '+','.join(map(str,b+[255])))
+        CAIXAS.append((a,z,[b_ for b_ in cx],5 if s>=baixo else 0));cel=sorted({x for c in cel for x in(c&~1,c|1)});
+        if s in TAMPA: cel=[c+k for k in sorted({c&16 for c in cel}) for c in range(16)]
+        P=vram(a,z,len(cel))
+        o.append(f' .word {a},{z}\n .byte {len(cel)},{5 if s>=baixo else 0},{32+dx},{255 if s in TAMPA else 0}\n .byte '+','.join(f'{c},{p*2&255},{p*2>>8}' for c,p in zip(cel,P)))
+        o.append(' .byte '+','.join(map(str,b+[255])))
     o+=[' .word $ffff','wid: .byte '+','.join(str(G[c][0]) for c in ch)]
     o+=['glo:']+[f' .byte <(gd+{i*GH})' for i in range(len(ch))]+['ghi:']+[f' .byte >(gd+{i*GH})' for i in range(len(ch))]+['gd:']
     o+=[' .byte '+','.join(map(str,G[c][1])) for c in ch]
@@ -73,33 +74,36 @@ def creditos():
         o.append(f'{n}: .byte '+','.join(str(f(t)) for t in T)+',255')
     print('celulas',[(t[0],t[2]) for t in T])
     return '\n'.join(o)+'\n'
-CENAS={10:dict(org=0x5880,lim=0x6000,data=0x9014,dlim=0xb800,initpatch=0x6067,initorig='20b860',nxt=0x60b8,hook=0x6c4f,hookorig='641aa031',mask=0x4fb0,bar=208)}
-def monta(n,f,cues,quadro,wd):
+CENAS={
+10:dict(org=0x5880,lim=0x6000,data=0x9014,nxt=0x60b8,mask=0x4fb0,rast=0x4f68,cred=1,fim=0x653f,prox=0x61b4,
+  pts=[(0x6067,'20b860','init'),(0x6105,'20c045','vb'),(0x4e5b,'9c684f','vi'),(0x6c4f,'641aa031','hook')]),
+8:dict(org=0x5600,lim=0x6000,data=0x8b44,nxt=0x76cf,mask=0x4fd0,rast=0x4f88,cred=0,fim=0,prox=0,
+  pts=[(0x603f,'20cf76','init'),(0x7715,'20c045','vb'),(0x4e7b,'9c884f','vi'),(0x773c,'20df62','cena')])}
+YTELA=64+206
+def monta(n,f,cues,quadro,wd,vram):
     c=CENAS[n];f=bytearray(f);B=0x4000
-    open(wd+'/cfg.inc','w').write(f"HOOK_ORG=${c['org']:x}\nINIT_NEXT=${c['nxt']:x}\nCLRMASK=${c['mask']+1:x}\nSATB=$800\nBAR={c['bar']}\nGH={GH}\nDATA_ORG=${c['data']:x}\nOP8_FIM=$653f\nOP_PROX=$61b4\n")
-    open(wd+'/dados.inc','w').write(dados(cues,quadro)+creditos())
+    open(wd+'/cfg.inc','w').write(f"HOOK_ORG=${c['org']:x}\nINIT_NEXT=${c['nxt']:x}\nCLRMASK=${c['mask']+1:x}\nRASTIDX=${c['rast']:x}\nSATB=$800\nYTELA={YTELA}\nPAL=9\nCRED={c['cred']}\nGH={GH}\nDATA_ORG=${c['data']:x}\nOP8_FIM=${c['fim']:x}\nOP_PROX=${c['prox']:x}\n")
+    open(wd+'/dados.inc','w').write(dados(cues,quadro,vram,HANGAR if c['cred'] else 1e9)+(creditos() if c['cred'] else ''))
     open(wd+'/l.cfg','w').write('MEMORY{C:start=0,size=$2000,file="c.bin";D:start=0,size=$4000,file="d.bin";}SEGMENTS{CODE:load=C,type=ro;DATA:load=D,type=rw;}')
-    P=[0xa40+i*64 for i in range(23)]+[0x7e00+i*64 for i in range(8)]+[0x9c0]
-    open(wd+'/celulas.inc','w').write(''.join(f'{n}: .byte '+','.join(str(f(p)) for p in P)+'\n' for n,f in(('ol',lambda p:p&255),('oh',lambda p:p>>8),('tl',lambda p:p//32&255),('th',lambda p:p//32>>8))))
     here=os.path.dirname(os.path.abspath(__file__))
     r=subprocess.run(["ca65","-g","-I",wd,"-o",wd+"/l.o","-l",wd+"/l.lst",here+"/legenda.s"],capture_output=True,text=True)
     if r.returncode: sys.exit(r.stderr[:1500])
     subprocess.check_call(['ld65','-C','l.cfg','-m','l.map','-Ln','l.lab','-o','x','l.o'],cwd=wd)
     lab={x.split()[2][1:]:int(x.split()[1],16) for x in open(wd+'/l.lab')}
     C=open(wd+'/c.bin','rb').read();D=open(wd+'/d.bin','rb').read()
-    print('codigo',len(C),'dados',len(D))
-    assert c['org']+len(C)<=c['lim'] and c['data']+len(D)<=c['dlim']
+    print('cena',n,'codigo',len(C),'dados',len(D),'falas',len(cues))
+    assert c['org']+len(C)<=c['lim'] and c['data']+len(D)<=0xb800
     for a,b in((c['org'],C),(c['data'],D)):
         assert all(x in(0,255) for x in f[a-B:a-B+len(b)]),hex(a)
         f[a-B:a-B+len(b)]=b
     def pt(a,orig,new):
         orig=bytes.fromhex(orig);assert f[a-B:a-B+len(orig)]==orig,(hex(a),f[a-B:a-B+4].hex());f[a-B:a-B+len(new)]=new
     w=lambda a:bytes([a&255,a>>8])
-    pt(c['initpatch'],c['initorig'],b'\x20'+w(lab['init']))
-    pt(c['hook'],c['hookorig'],b'\x20'+w(lab['hook'])+b'\xea')
-    pt(c['mask'],'29bb',b'\x29\xbb')
-    pt(0x61bc+16,'4663',w(lab['op8']))
-    for q in CREDITOS: f[0x8000+q*2:0x8002+q*2]=w(lab[f'mq{q}'])
+    assert f[c['mask']-B:c['mask']-B+2]==b'\x29\xbb'
+    for a,o,l in c['pts']: pt(a,o,b'\x20'+w(lab[l])+(b'\xea' if len(o)==8 else b''))
+    if c['cred']:
+        pt(0x61bc+16,'4663',w(lab['op8']))
+        for q in CREDITOS: f[0x8000+q*2:0x8002+q*2]=w(lab[f'mq{q}'])
     return bytes(f)
 # ---- Modo 1: EDC/ECC
 EDC=[]

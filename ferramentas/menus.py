@@ -27,8 +27,9 @@ def menus(f):
     niv=b''.join(bytes(cod(c)&255 for c in s) for s in(' NORMAL','DIFÍCIL','  CRUEL'))
     acc=b''.join(map(tile,T))
     code=X;dn=X+0x40;da=X+0x60
-    # jsr 46f5; sobe 3 tiles em $1d00
-    c=b'\x20\xf5\x46\x03\x00\x13\x00\x23\x1d\x03\x02\xe3'+w(da)+w(2)+w(len(acc))+b'\x60'
+    # jsr 46f5; sobe 3 tiles em $1d00; desliga a legenda da cena anterior
+    leg=b'\x9c\x09\x2d\xa9\xbb\x8d\xd1\x4f'
+    c=b'\x20\xf5\x46\x03\x00\x13\x00\x23\x1d\x03\x02\xe3'+w(da)+w(2)+w(len(acc))+leg+b'\x60'
     for a,d in((code,c),(dn,niv),(da,acc)):
         assert set(f[a-B:a-B+len(d)])<={0,255};f[a-B:a-B+len(d)]=d
     pt(0x60a1,'20f546',b'\x20'+w(code))

@@ -1,7 +1,10 @@
 ; Motor de legendas para as cenas de Nexzr (HuC6280, ca65)
+; Regras para nao atrasar as interrupcoes de linha do jogo: nada de blocos
+; longos (tii/tia) nem de "sei" durante a imagem, e paleta so no retraco vertical.
 .setcpu "huc6280"
-.include "cfg.inc"          ; HOOK_ORG, INIT_NEXT, CLRMASK (operando do AND no fim da barra)
-buf   = $3400               ; 32 colunas x 32 linhas, 1bpp
+.include "cfg.inc"
+buf   = $bc00               ; letras, 32 colunas x 32 linhas, 1bpp (area livre do arquivo; $3400 e usado pela rolagem)
+buf2  = $b800               ; contorno
 clk   = $2d00
 endt  = $2d02
 nst   = $2d04
@@ -13,13 +16,22 @@ x0    = $2d0b
 row   = $2d0c
 tmp   = $2d0d
 cnt   = $2d0e
-nmd   = $2d0f              ; modo da proxima fala: 0 barra, 1 contorno
-md    = $2d10
-gr    = $2d11
-bh    = $2d12
-nx7   = $2d14              ; proxima fala, modo 1: Y(2), celula e quantidade da linha 1, idem linha 2
-ax7   = $2d1a              ; idem, da fala na tela
-buf2  = $b800              ; contorno (area livre do banco de $a000)
+gr    = $2d0f
+bh    = $2d10
+clr   = $2d11
+ncel  = $2d12               ; celulas da proxima fala
+acel  = $2d13               ; celulas da fala na tela
+ndy   = $2d14               ; deslocamento vertical da proxima fala
+ady   = $2d15
+ndx   = $2d16               ; posicao horizontal da celula 0
+adx   = $2d17
+nfl   = $2d18               ; $ff = fundo preto (cenas em que a barra e feita de sprites do jogo)
+nl    = $2d20               ; proxima fala: posicao da celula no buffer (32)
+nlo   = $2d40               ; padrao (endereco/32), byte baixo
+nhi   = $2d60
+al    = $2d80               ; idem, da fala na tela
+alo   = $2da0
+ahi   = $2dc0
 tp    = $60
 g     = $62
 p1    = $64
@@ -27,8 +39,17 @@ p2    = $66
 cp    = $68
 sr    = $6a
 vr    = $6c
-ct    = $6e                ; indice na tabela de creditos
+ct    = $6e
 cn    = $6f
+.macro MAWR                 ; escolhe o registrador 0 sem desligar interrupcoes
+        stz $f7
+        st0 #0
+.endmacro
+.macro VWR
+        lda #2
+        sta $f7
+        st0 #2
+.endmacro
         .org HOOK_ORG
 init:   stz clk
         tii clk,clk+1,31
@@ -42,6 +63,31 @@ init:   stz clk
         stz cn
         cla
         jmp INIT_NEXT
+; logo depois do retraco vertical: paleta das letras
+vb:     jsr $45c0
+        lda show
+        beq @r
+        lda #<(256+PAL*16+1)
+        sta $0402
+        lda #1
+        sta $0403
+        stz $0404           ; 1 = preto
+        stz $0405
+        lda #$ff            ; 2 e 3 = branco
+        sta $0404
+        lda #1
+        sta $0405
+        lda #$ff
+        sta $0404
+        lda #1
+        sta $0405
+@r:     rts
+; dentro da interrupcao do retraco: sprites desligados ate a primeira linha da janela
+vi:     stz RASTIDX
+        lda show
+        beq @r
+        rmb6 $f3
+@r:     rts
 hook:   inc clk
         bne @1
         inc clk+1
@@ -59,171 +105,66 @@ hook:   inc clk
         asl a
         tax
         jsr disp
+.if CRED
         jsr cred
+.endif
         ldx #$bb            ; sem legenda: sprites desligados na barra (original)
         lda show
         beq @3
         ldx #$fb
 @3:     stx CLRMASK
-        lda show
-        bne @4
         stz $1a
-        bra @5
-@4:     jsr pal
-        lda #2
-        sta $f7
-        sei
-        st0 #0
+        lda show
+        beq @5
+        MAWR
         st1 #<SATB
         st2 #>SATB
-        st0 #2
-        cli
-        lda md
-        bne @s1
-        tia sat,$0002,32
-        tia sat+32,$0002,32
-        tia sat+64,$0002,32
-        tia sat+96,$0002,32
-        lda #16
-        sta $1a
-        bra @5
-@s1:    stz $1a
+        VWR
         clx
-        jsr linha
-        lda ax7
-        clc
-        adc #16
-        sta ax7
-        bcc @s2
-        inc ax7+1
-@s2:    ldx #2
-        jsr linha
-        lda ax7
-        sec
-        sbc #16
-        sta ax7
-        bcs @5
-        dec ax7+1
-@5:     ldy #$31
-        rts
-; emite so as celulas com texto; X = 0 (linha 1) ou 2 (linha 2)
-linha:  lda ax7+3,x
-        beq @f
-        sta cnt
-        lda ax7+2,x
-        tax
-@n:     lda ax7
+@n:     lda al,x
+        cmp #16
+        lda #<YTELA
+        bcc @y
+        lda #<(YTELA+16)
+@y:     clc
+        adc ady
         sta a:$0002
-        lda ax7+1
-        sta a:$0003
-        txa
+        st2 #>YTELA
+        lda al,x
         and #15
         asl a
         asl a
         asl a
         asl a
         clc
-        adc #32
+        adc adx
         sta a:$0002
         cla
         rol a
         sta a:$0003
-        lda tl,x
+        lda alo,x
         sta a:$0002
-        lda th,x
+        lda ahi,x
         sta a:$0003
-        lda #$89
-        sta a:$0002
-        st2 #0
+        st1 #($80|PAL)
+        st2 #1              ; 32x16: duas celulas por sprite
         inc $1a
         inx
-        dec cnt
+        inx
+        cpx acel
         bne @n
-@f:     rts
+@5:     ldy #$31
+        rts
+; cena da decolagem: substitui "jsr $62df" (escolhe o banco e monta os sprites)
+cena:   lda #4
+        clc
+        adc $00
+        tam #$40
+        jsr hook
+        jmp $62ea
 disp:   jmp (jt,x)
-jt:     .word s0,s1,s2,s3
-;---- creditos: letreiros prontos (1bpp, 32 bytes por celula 16x16)
-; op 8 do roteiro (fonte da BIOS): sobe os dois primeiros letreiros
-op8:    jsr cprep
-        jsr cgo
-        jsr cprep
-        jsr cgo
-        lda #<OP8_FIM
-        sta $42
-        lda #>OP8_FIM
-        sta $43
-        jmp OP_PROX
-cgo:    jsr cel
-        dec cn
-        bne cgo
-        rts
-cprep:  ldx ct
-        lda cvl,x
-        sta vr
-        lda cvh,x
-        sta vr+1
-        lda cbl,x
-        sta sr
-        lda cbh,x
-        sta sr+1
-        lda cnn,x
-        sta cn
-        inc ct
-        rts
-cred:   lda cn
-        bne @u
-        ldx ct
-        lda cth,x
-        cmp clk+1
-        bne @r
-        lda ctl2,x
-        cmp clk
-        bne @r
-        jmp cprep
-@u:     lda #3
-        sta cnt
-@n:     jsr cel
-        dec cn
-        beq @r
-        dec cnt
-        bne @n
-@r:     rts
-cel:    lda #2
-        sta $f7
-        sei
-        st0 #0
-        lda vr
-        sta a:$0002
-        lda vr+1
-        sta a:$0003
-        st0 #2
-        cli
-        ldx #4
-@p:     cly
-@w:     lda (sr),y
-        sta a:$0002
-        iny
-        lda (sr),y
-        sta a:$0003
-        iny
-        cpy #32
-        bne @w
-        dex
-        bne @p
-        clc
-        lda vr
-        adc #64
-        sta vr
-        bcc @1
-        inc vr+1
-        clc
-@1:     lda sr
-        adc #32
-        sta sr
-        bcc @2
-        inc sr+1
-@2:     rts
-; 0: carrega a proxima fala e limpa o buffer
+jt:     .word s0,s0b,s1,s2,s3
+; 0: carrega a proxima fala
 s0:     ldy #1
         lda (cp),y
         cmp #$ff
@@ -239,35 +180,62 @@ s0:     ldy #1
         sta nen+1
         iny
         lda (cp),y
-        sta nmd
+        sta ncel
+        iny
+        lda (cp),y
+        sta ndy
+        iny
+        lda (cp),y
+        sta ndx
+        iny
+        lda (cp),y
+        sta nfl
+        iny
+        clx
+@c:     lda (cp),y          ; por celula: posicao, padrao (2 bytes)
+        sta nl,x
+        iny
+        lda (cp),y
+        sta nlo,x
+        iny
+        lda (cp),y
+        sta nhi,x
+        iny
+        inx
+        cpx ncel
+        bne @c
+        tya
         clc
-        lda cp
-        adc #5
-        ldy nmd
-        beq @z0
-        adc #6
-@z0:    pha
+        adc cp
+        sta tp
         lda cp+1
         adc #0
         sta tp+1
-        pla
-        sta tp
-        ldy #5
-@z1:    lda (cp),y          ; 6 bytes extras (so usados no modo 1)
-        sta nx7-5,y
-        iny
-        cpy #11
-        bne @z1
-        stz buf
-        tii buf,buf+1,527
-        tii buf+527,buf+528,496
-        stz buf2
-        tii buf2,buf2+1,527
-        tii buf2+527,buf2+528,496
+        stz clr
         inc st
 @r:     rts
-; 1: desenha ate 6 letras por quadro
-s1:     lda #6
+; limpa os buffers em 8 quadros
+s0b:    ldx clr
+        ldy #32
+@z:     stz buf,x
+        stz buf+$100,x
+        stz buf+$200,x
+        stz buf+$300,x
+        lda nfl
+        sta buf2,x
+        sta buf2+$100,x
+        sta buf2+$200,x
+        sta buf2+$300,x
+        inx
+        dey
+        bne @z
+        stx clr
+        cpx #0
+        bne @r
+        inc st
+@r:     rts
+; 1: desenha ate 3 letras por quadro
+s1:     lda #3
         sta cnt
 @l:     jsr nxt
         cmp #$fe
@@ -304,8 +272,6 @@ glyph:  tax
         lda #>buf
         sta bh
         jsr gl
-        lda nmd
-        beq @fim
         plx
         phx
         lda dlo,x
@@ -321,7 +287,7 @@ glyph:  tax
         jsr gl
         inc x0
         inc row
-@fim:   plx
+        plx
         lda wid,x
         clc
         adc x0
@@ -385,109 +351,38 @@ s2:     lda clk+1
         stz up
         inc st
 @r:     rts
-; 3: copia para a VRAM, 8 celulas por quadro
-s3:     lda #2
-        sta $f7
-        lda nmd
-        beq @m0
-        jmp up1
-@m0:    lda up
-        bne @c
-        ldx #11             ; plano 3 sempre ligado: fundo opaco
-@f:     sei
-        st0 #0
-        lda flo,x
-        sta a:$0002
-        lda fhi,x
-        sta a:$0003
-        st0 #2
-        cli
-        ldy #16
-@ff:    st1 #$ff
-        st2 #$ff
-        dey
-        bne @ff
-        dex
-        bpl @f
-@c:     lda #8
+; 3: copia para a VRAM, 3 celulas por quadro. plano 0 = contorno, 1 = letra
+s3:     lda #3
         sta cnt
 @n:     ldx up
-        sei
-        st0 #0
-        lda clo,x
-        sta a:$0002
-        lda chi,x
-        sta a:$0003
-        st0 #2
-        cli
-        txa
-        and #15
+        lda nlo,x
+        sta tmp
+        lda nhi,x
         lsr a
+        ror tmp
         lsr a
-        ora #>buf
-        sta p1+1
-        sta p2+1
-        txa
-        and #3
+        ror tmp
+        lsr a
+        ror tmp             ; tmp = byte alto do endereco
+        MAWR
+        lda nlo,x
         asl a
         asl a
         asl a
         asl a
         asl a
-        asl a
-        sta p1
-        ora #32
-        sta p2
-        cly
-        cpx #16
-        bcc @t
-        ldy #16
-@t:     ldx #16
-@w:     lda (p2),y
         sta a:$0002
-        lda (p1),y
+        lda tmp
         sta a:$0003
-        iny
-        dex
-        bne @w
-        inc up
-        dec cnt
-        bne @n
-fimup:  lda up
-        cmp #32
-        bne upr
-        lda nen
-        sta endt
-        lda nen+1
-        sta endt+1
-        lda nmd
-        sta md
-        tii nx7,ax7,6
-        lda #1
-        sta show
-        stz st
-upr:    rts
-; modo 1: plano 0 = contorno, plano 1 = letra, planos 2 e 3 = 0
-up1:    lda #8
-        sta cnt
-@n:     ldx up
-        sei
-        st0 #0
-        lda ol,x
-        sta a:$0002
-        lda oh,x
-        sta a:$0003
-        st0 #2
-        cli
-        txa
+        VWR
+        lda nl,x
+        pha
         and #15
         lsr a
         lsr a
         sta tmp
-        ora #>buf2
-        sta p1+1
-        sta p2+1
-        txa
+        pla
+        pha
         and #3
         asl a
         asl a
@@ -498,11 +393,14 @@ up1:    lda #8
         sta p1
         ora #32
         sta p2
+        pla
+        and #16
+        sta gr
+        lda tmp
+        ora #>buf2
         jsr pl16
         lda tmp
         ora #>buf
-        sta p1+1
-        sta p2+1
         jsr pl16
         ldy #32
 @z:     st1 #0
@@ -510,14 +408,38 @@ up1:    lda #8
         dey
         bne @z
         inc up
+        lda up
+        cmp ncel
+        beq @fim
         dec cnt
         bne @n
-        jmp fimup
-pl16:   cly
-        cpx #16
-        bcc @t
-        ldy #16
-@t:     phx
+        rts
+@fim:   lda nen
+        sta endt
+        lda nen+1
+        sta endt+1
+        lda ndy
+        sta ady
+        lda ndx
+        sta adx
+        ldx ncel
+        stx acel
+@k:     dex
+        lda nl,x
+        sta al,x
+        lda nlo,x
+        sta alo,x
+        lda nhi,x
+        sta ahi,x
+        cpx #0
+        bne @k
+        lda #1
+        sta show
+        stz st
+        rts
+pl16:   sta p1+1
+        sta p2+1
+        ldy gr
         ldx #16
 @w:     lda (p2),y
         sta a:$0002
@@ -526,72 +448,88 @@ pl16:   cly
         iny
         dex
         bne @w
-        plx
         rts
-pal:    lda md
-        beq pal0
-        sei
-        lda #$90
-        sta $0402
-        lda #1
-        sta $0403
-        tia pl3,$0404,8
-        cli
+.if CRED
+;---- creditos: letreiros prontos (1bpp, 32 bytes por celula 16x16)
+; op 8 do roteiro (fonte da BIOS): sobe os dois primeiros letreiros
+op8:    jsr cprep
+        jsr cgo
+        jsr cprep
+        jsr cgo
+        lda #<OP8_FIM
+        sta $42
+        lda #>OP8_FIM
+        sta $43
+        jmp OP_PROX
+cgo:    jsr cel
+        dec cn
+        bne cgo
         rts
-pal0:   ldx #2
-@l:     sei
-        lda ctl,x
-        sta $0402
-        lda #1
-        sta $0403
-        phx
-        txa
-        asl a
-        tax
-        jsr @go
-        cli
-        plx
+cprep:  ldx ct
+        lda cvl,x
+        sta vr
+        lda cvh,x
+        sta vr+1
+        lda cbl,x
+        sta sr
+        lda cbh,x
+        sta sr+1
+        lda cnn,x
+        sta cn
+        inc ct
+        rts
+cred:   lda cn
+        bne @u
+        ldx ct
+        lda cth,x
+        cmp clk+1
+        bne @r
+        lda ctl2,x
+        cmp clk
+        bne @r
+        jmp cprep
+@u:     lda #3
+        sta cnt
+@n:     jsr cel
+        dec cn
+        beq @r
+        dec cnt
+        bne @n
+@r:     rts
+cel:    MAWR
+        lda vr
+        sta a:$0002
+        lda vr+1
+        sta a:$0003
+        VWR
+        ldx #4
+@p:     cly
+@w:     lda (sr),y
+        sta a:$0002
+        iny
+        lda (sr),y
+        sta a:$0003
+        iny
+        cpy #32
+        bne @w
         dex
-        bpl @l
-        rts
-@go:    jmp (@j,x)
-@j:     .word @a,@b,@d
-@a:     tia pl0,$0404,16
-        rts
-@b:     tia pl1,$0404,16
-        rts
-@d:     tia pl2,$0404,16
-        rts
-ctl:    .byte $68,$78,$88
-WH = $1ff
-pl0:    .word 0,WH,0,WH,0,WH,0,WH
-pl1:    .word 0,0,WH,WH,0,0,WH,WH
-pl2:    .word 0,0,0,0,WH,WH,WH,WH
-pl3:    .word 0,0,0,WH
-VB = $a80
-sat:
-.repeat 16,I
-        .word 64+BAR+(I/8)*16, 32+(I .mod 8)*32, (VB/64+2*(I/3))*2, $0180+6+(I .mod 3)
-.endrepeat
-.include "celulas.inc"
-flo:
-.repeat 12,I
-        .byte <(VB+I*64+48)
-.endrepeat
-fhi:
-.repeat 12,I
-        .byte >(VB+I*64+48)
-.endrepeat
-clo:
-.repeat 32,C
-        .byte <(VB+((C/2)/3*2+(C .mod 2))*64+((C/2) .mod 3)*16)
-.endrepeat
-chi:
-.repeat 32,C
-        .byte >(VB+((C/2)/3*2+(C .mod 2))*64+((C/2) .mod 3)*16)
-.endrepeat
+        bne @p
+        clc
+        lda vr
+        adc #64
+        sta vr
+        bcc @1
+        inc vr+1
+        clc
+@1:     lda sr
+        adc #32
+        sta sr
+        bcc @2
+        inc sr+1
+@2:     rts
+.endif
 code_end:
-.export code_end, init, hook
+.export code_end, init, hook, vb, vi
         .segment "DATA"
         .org DATA_ORG
 .include "dados.inc"

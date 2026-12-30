@@ -36,10 +36,32 @@ INTRO=[
 (178.8,183.3,"Lá, começaram a criar uma arma capaz|de enfrentar as máquinas inimigas."),
 (184.4,186.0,"E eu também..."),
 (186.4,189.2,"para vingar a morte da Shyldie..."),
-(189.3,194.6,"para acabar com ele com as minhas|próprias mãos, fui para lá."),
+(189.3,194.1,"para acabar com ele com as minhas|próprias mãos, fui para lá."),
 (203.0,204.6,"Três anos depois..."),
-(204.7,208.4,"Ficou pronto um sistema capaz|de enfrentar as armas deles."),
-(208.5,214.6,"Fui voluntário na operação para|destruir a força principal deles."),
+(204.7,206.5,"Ficou pronto um sistema capaz"),
+(206.6,208.4,"de enfrentar as armas deles."),
+(208.5,211.0,"Fui voluntário na operação"),
+(211.1,214.6,"contra a força principal."),
+]
+HANGAR=202   # a partir daqui o texto fica embaixo dos paineis, em uma linha so (limite de sprites por linha)
+# decolagem: Randy, Ray e os avisos do hangar (segundos da faixa 15)
+DECOLAGEM=[
+(7.9,9.8,"Sistema principal: tudo em ordem."),
+(9.9,12.2,"Sistema de navegação|de combate iniciado."),
+(12.3,15.3,"Controle de voo ajustado|para decolagem de emergência."),
+(15.4,17.7,"Geradores principal|e auxiliar ligados."),
+(17.8,19.4,"Controle de tiro verificado."),
+(19.5,21.9,"Todas as armas prontas para uso."),
+(22.0,25.1,"Ray, me passe a rota|de aproximação do alvo."),
+(25.2,26.1,"Entendido."),
+(26.2,31.4,"Rota após a decolagem: direção 0035,|distância 2,5 parsecs."),
+(34.0,37.2,"Slasher presa ao deque|de lançamento."),
+(37.3,40.8,"Siga para a câmara de lançamento."),
+(43.2,47.4,"Deque travado na posição de saída."),
+(59.7,62.3,"Comporta aberta."),
+(72.3,75.6,"Slasher, preparar|para o lançamento."),
+(76.4,78.7,"Todos os sistemas em ordem."),
+(78.9,81.6,"Slasher, lançar!"),
 ]
 # creditos da introducao: quadro do letreiro -> linhas (y, cargo, nome)
 CREDITOS={
@@ -51,5 +73,6 @@ CREDITOS={
 7:[(-8,"Música","Katsuya Yoneda")],
 }
 CRED_QUANDO={4:1150,5:1450,6:1750,7:2050}   # 2 e 3 sobem no inicio
-CONTORNO=137   # a partir deste segundo, letras com contorno e sem tarja
-HANGAR=202; ALTURA_HANGAR=132   # no hangar o texto fica acima dos paineis
+
+# falas sobre barras feitas com sprites do jogo: a faixa do texto leva fundo preto, igual ao da barra
+TAMPA={112.5,43.2}
