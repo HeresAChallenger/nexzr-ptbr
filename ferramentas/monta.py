@@ -1,0 +1,134 @@
+import subprocess,sys,json,os
+from PIL import Image,ImageFont,ImageDraw,PcfFontFile
+import gzip
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from textos import *
+GH=10
+def fonte(chars,arq='6x10',GH=10):
+    p=PcfFontFile.PcfFontFile(gzip.open('/usr/share/fonts/X11/misc/%s-ISO8859-1.pcf.gz'%arq),'latin1')
+    p.save('/tmp/f610.pil');F=ImageFont.load('/tmp/f610.pil');G=[]
+    for c in chars:
+        im=Image.new('1',(8,GH));ImageDraw.Draw(im).text((0,0),c.encode('latin1'),font=F,fill=1)
+        r=[[1 if im.getpixel((x,y)) else 0 for x in range(8)] for y in range(GH)]
+        cols=[x for x in range(8) if any(q[x] for q in r)]
+        if not cols: G.append((3,[0]*GH));continue
+        a,b=cols[0],cols[-1]
+        G.append((b-a+2,[sum(q[x]<<(7-(x-a)) for x in range(a,b+1)) for q in r]))
+    return G
+def ex(e,s):
+    y=64+(ALTURA_HANGAR if s>=HANGAR else 200)
+    if len(e)<2: e=[(0,0)]+e
+    return f' .byte {y&255},{y>>8},'+','.join(f'{a},{b}' for a,b in e)+'\n'
+def dados(cues,quadro):
+    ch=sorted({c for q in cues for c in q[2] if c!='|'});G=dict(zip(ch,fonte(ch)));ix={c:i for i,c in enumerate(ch)}
+    o=['cues:'];ant=0
+    for s,e,t in cues:
+        L=t.split('|');n=len(L);assert n<=3,t
+        rows={1:[5],2:[1,11],3:[0,10,20]}[n];b=[];md=int(s>=CONTORNO)
+        if md: rows={1:[17],2:[4,17]}[n]
+        ext=[]
+        for l,r in zip(L,rows):
+            w=sum(G[c][0] for c in l)-1;assert w<=248,(w,l)
+            if md: x=(256-w)//2;c0=(x-1)//16;ext.append((c0+16*(r>=16),(x+w)//16-c0+1))
+            b+=[0xfe,(256-w)//2,r]+[ix[c] for c in l]
+        a,z=quadro(s)-5,quadro(e);assert a>=ant-8,t;ant=z
+        o.append(f' .word {a},{z}\n .byte {md}\n'+(ex(ext,s) if md else '')+' .byte '+','.join(map(str,b+[255])))
+    o+=[' .word $ffff','wid: .byte '+','.join(str(G[c][0]) for c in ch)]
+    o+=['glo:']+[f' .byte <(gd+{i*GH})' for i in range(len(ch))]+['ghi:']+[f' .byte >(gd+{i*GH})' for i in range(len(ch))]+['gd:']
+    o+=[' .byte '+','.join(map(str,G[c][1])) for c in ch]
+    o+=['dlo:']+[f' .byte <(gc+{i*(GH+2)})' for i in range(len(ch))]+['dhi:']+[f' .byte >(gc+{i*(GH+2)})' for i in range(len(ch))]+['gc:']
+    for c in ch:
+        g=[v<<8 for v in G[c][1]];r=[0]*(GH+2)
+        for y,v in enumerate(g):
+            for k in(0,1,2): r[y+k]|=v|v>>1|v>>2
+        assert all(not x&255 for x in r),c
+        o.append(' .byte '+','.join(str(x>>8) for x in r))
+    return '\n'.join(o)+'\n'
+VA,VB2=0x7000,0x7500
+def creditos():
+    '''devolve asm: metasprites e celulas de cada letreiro'''
+    o=[];T=[];
+    for k,(q,L) in enumerate(sorted(CREDITOS.items())):
+        base=VA if k%2==0 else VB2;cel=[];ms=[]
+        for y,a,b in L:
+            G=dict(zip(a+b+' ',fonte(a+b+' ','7x13B',13)));lar=lambda s:sum(G[c][0] for c in s)
+            tot=lar(a)+20+lar(b);x=8-tot%16//2;W=(tot+31)//16*16;bm=[[0]*(W+32) for _ in range(16)];x0=x
+            for s,xx in((a,x),(b,x+lar(a)+20)):
+                for c in s:
+                    for r in range(13):
+                        for i in range(8):
+                            if G[c][1][r]>>(7-i)&1: bm[r+1][xx+i]=1
+                    xx+=G[c][0]
+            esq=-(tot//2)-x0
+            for cx in range(0,W+16,16):
+                d=[]
+                for r in range(16):
+                    v=int(''.join(map(str,bm[r][cx:cx+16])),2);d+=[v&255,v>>8]
+                if any(d): ms.append((y,esq+cx,(base+64*len(cel))//32,0x80));cel.append(d)
+        assert len(cel)<=20,(q,len(cel))
+        o.append(f'mq{q}: .byte {len(ms)}');o+=[f' .word {y&65535},{x&65535},{p},{a}' for y,x,p,a in ms]
+        o.append(f'cb{q}:');o+=[' .byte '+','.join(map(str,d)) for d in cel]
+        T.append((q,base,len(cel),CRED_QUANDO.get(q,0)))
+    for n,f in(('cvl',lambda t:f'<{t[1]}'),('cvh',lambda t:f'>{t[1]}'),('cbl',lambda t:f'<cb{t[0]}'),('cbh',lambda t:f'>cb{t[0]}'),('cnn',lambda t:t[2]),('ctl2',lambda t:t[3]&255),('cth',lambda t:t[3]>>8)):
+        o.append(f'{n}: .byte '+','.join(str(f(t)) for t in T)+',255')
+    print('celulas',[(t[0],t[2]) for t in T])
+    return '\n'.join(o)+'\n'
+CENAS={10:dict(org=0x5880,lim=0x6000,data=0x9014,dlim=0xb800,initpatch=0x6067,initorig='20b860',nxt=0x60b8,hook=0x6c4f,hookorig='641aa031',mask=0x4fb0,bar=208)}
+def monta(n,f,cues,quadro,wd):
+    c=CENAS[n];f=bytearray(f);B=0x4000
+    open(wd+'/cfg.inc','w').write(f"HOOK_ORG=${c['org']:x}\nINIT_NEXT=${c['nxt']:x}\nCLRMASK=${c['mask']+1:x}\nSATB=$800\nBAR={c['bar']}\nGH={GH}\nDATA_ORG=${c['data']:x}\nOP8_FIM=$653f\nOP_PROX=$61b4\n")
+    open(wd+'/dados.inc','w').write(dados(cues,quadro)+creditos())
+    open(wd+'/l.cfg','w').write('MEMORY{C:start=0,size=$2000,file="c.bin";D:start=0,size=$4000,file="d.bin";}SEGMENTS{CODE:load=C,type=ro;DATA:load=D,type=rw;}')
+    P=[0xa40+i*64 for i in range(23)]+[0x7e00+i*64 for i in range(8)]+[0x9c0]
+    open(wd+'/celulas.inc','w').write(''.join(f'{n}: .byte '+','.join(str(f(p)) for p in P)+'\n' for n,f in(('ol',lambda p:p&255),('oh',lambda p:p>>8),('tl',lambda p:p//32&255),('th',lambda p:p//32>>8))))
+    here=os.path.dirname(os.path.abspath(__file__))
+    r=subprocess.run(["ca65","-g","-I",wd,"-o",wd+"/l.o","-l",wd+"/l.lst",here+"/legenda.s"],capture_output=True,text=True)
+    if r.returncode: sys.exit(r.stderr[:1500])
+    subprocess.check_call(['ld65','-C','l.cfg','-m','l.map','-Ln','l.lab','-o','x','l.o'],cwd=wd)
+    lab={x.split()[2][1:]:int(x.split()[1],16) for x in open(wd+'/l.lab')}
+    C=open(wd+'/c.bin','rb').read();D=open(wd+'/d.bin','rb').read()
+    print('codigo',len(C),'dados',len(D))
+    assert c['org']+len(C)<=c['lim'] and c['data']+len(D)<=c['dlim']
+    for a,b in((c['org'],C),(c['data'],D)):
+        assert all(x in(0,255) for x in f[a-B:a-B+len(b)]),hex(a)
+        f[a-B:a-B+len(b)]=b
+    def pt(a,orig,new):
+        orig=bytes.fromhex(orig);assert f[a-B:a-B+len(orig)]==orig,(hex(a),f[a-B:a-B+4].hex());f[a-B:a-B+len(new)]=new
+    w=lambda a:bytes([a&255,a>>8])
+    pt(c['initpatch'],c['initorig'],b'\x20'+w(lab['init']))
+    pt(c['hook'],c['hookorig'],b'\x20'+w(lab['hook'])+b'\xea')
+    pt(c['mask'],'29bb',b'\x29\xbb')
+    pt(0x61bc+16,'4663',w(lab['op8']))
+    for q in CREDITOS: f[0x8000+q*2:0x8002+q*2]=w(lab[f'mq{q}'])
+    return bytes(f)
+# ---- Modo 1: EDC/ECC
+EDC=[]
+for i in range(256):
+    x=i
+    for _ in range(8): x=(x>>1)^(0xD8018001 if x&1 else 0)
+    EDC.append(x)
+GF=[0]*256;GB=[0]*256
+for i in range(256):
+    j=(i<<1)^(0x11d if i&128 else 0);GF[i]=j&255;GB[i^(j&255)]=i
+def ecc(d,maj,mnr,mm,inc):
+    size=maj*mnr;o=bytearray(maj*2)
+    for m in range(maj):
+        ix=(m>>1)*mm+(m&1);a=b=0
+        for _ in range(mnr):
+            t=d[ix];ix+=inc
+            if ix>=size:ix-=size
+            a^=t;b^=t;a=GF[a]
+        a=GB[GF[a]^b];o[m]=a;o[m+maj]=a^b
+    return o
+def setor(sec,data):
+    s=bytearray(sec);s[16:2064]=data;x=0
+    for b in s[:2064]: x=(x>>8)^EDC[(x^b)&255]
+    s[2064:2068]=x.to_bytes(4,'little');s[2068:2076]=bytes(8)
+    s[2076:2248]=ecc(s[12:],86,24,2,86);s[2248:2352]=ecc(s[12:],52,43,86,88)
+    return bytes(s)
+def grava(raw,first,data):
+    raw=bytearray(raw);n=0
+    for k in range(0,len(data),2048):
+        p=(224+first+k//2048)*2352;b=data[k:k+2048]
+        if raw[p+16:p+2064]!=b: raw[p:p+2352]=setor(raw[p:p+2352],b);n+=1
+    return bytes(raw),n

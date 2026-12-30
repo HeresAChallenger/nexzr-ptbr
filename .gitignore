@@ -1,0 +1,13 @@
+# Nunca versionar o jogo, a BIOS nem arquivos derivados deles
+*.bin
+*.cue
+*.chd
+*.iso
+*.img
+*.ccd
+*.pce
+*.wav
+*.zip
+*.7z
+*.rar
+__pycache__/
