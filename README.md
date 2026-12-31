@@ -57,7 +57,7 @@ O jogo é Super CD-ROM² e precisa da System Card 3.0 ou de um console que já a
 |---|---|---|---|
 | Abertura, decolagem e tela de título | Sim | Sim | Sim |
 | Fase 1 | Sim, na beta 1 | Sim, na beta 1 | Só o começo |
-| Cena antes do último chefe | Em teste | Em teste | Sim, indo direto para a cena |
+| Cena antes do último chefe | Sem registro | Sem registro | Sim, indo direto para a cena |
 | Tela de opções | Sem registro | Sem registro | Sim |
 | Créditos finais | Não | Não | Sim, indo direto para a cena |
 | Partida do começo ao fim | Não | Não | Não |
