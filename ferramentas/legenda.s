@@ -395,6 +395,10 @@ s3:     lda #3
         lda tmp
         sta a:$0003
         VWR
+.if CRED
+        lda ndy
+        bmi @pn
+.endif
         lda nl,x
         pha
         and #15
@@ -427,13 +431,18 @@ s3:     lda #3
         st2 #0
         dey
         bne @z
-        inc up
+        bra @pr
+.if CRED
+@pn:    jsr painel
+.endif
+@pr:    inc up
         lda up
         cmp ncel
         beq @fim
         dec cnt
-        bne @n
-        rts
+        beq @r3
+        jmp @n
+@r3:    rts
 @fim:   lda nen
         sta endt
         lda nen+1
@@ -454,9 +463,81 @@ s3:     lda #3
         cpx #0
         bne @k
         lda #1
+.if CRED
+        bit ndy             ; fala dentro do painel: nenhum sprite nosso
+        bpl @sh
+        cla
+@sh:
+.endif
         sta show
         stz st
         rts
+.if CRED
+; cena da nave: a fala e desenhada na propria celula do painel do jogo.
+; cores do jogo: 1 = fundo, 2 = linha do quadriculado, 12 = preto, 15 = branco
+painel: lda nl,x
+        pha
+        lsr a
+        lsr a
+        ora #>buf
+        sta p1+1
+        eor #>(buf ^ buf2)
+        sta p2+1
+        pla
+        and #3
+        asl a
+        asl a
+        asl a
+        asl a
+        asl a
+        asl a
+        sta p1
+        sta p2
+        ldx #0              ; planos 0 e 1: (quadriculado fora do contorno) + letra
+@p:     cly
+@w:     tya
+        and #7
+        beq @li
+        lda qm,x
+        bra @g
+@li:    lda ql,x
+@g:     sta tmp
+        smb5 p1
+        smb5 p2
+        jsr pbyte
+        sta a:$0002
+        rmb5 p1
+        rmb5 p2
+        jsr pbyte
+        sta a:$0003
+        iny
+        cpy #16
+        bne @w
+        inx
+        cpx #2
+        bne @p
+@q:     cly                 ; planos 2 e 3: contorno e letra
+@v:     smb5 p2
+        lda (p2),y
+        sta a:$0002
+        rmb5 p2
+        lda (p2),y
+        sta a:$0003
+        iny
+        cpy #16
+        bne @v
+        inx
+        cpx #4
+        bne @q
+        rts
+pbyte:  lda (p2),y
+        eor #$ff
+        and tmp
+        ora (p1),y
+        rts
+qm:     .byte $fe,$01
+ql:     .byte $00,$ff
+.endif
 pl16:   sta p1+1
         sta p2+1
         ldy gr

@@ -16,20 +16,25 @@ def fonte(chars,arq='6x10',GH=10):
         G.append((b-a+2,[sum(q[x]<<(7-(x-a)) for x in range(a,b+1)) for q in r]))
     return G
 CAIXAS=[]
+PAINEL=(0x390,0x3b0,0x380,0x3a0,0x3c0,0x3e0)     # sprites 32x64 da ultima faixa do painel da nave
 def dados(cues,quadro,vram,baixo=1e9):
     """vram(ini,fim,n) devolve n padroes (endereco/64) livres durante a fala"""
     ch=sorted({c for q in cues for c in q[2] if c!='|'});G=dict(zip(ch,fonte(ch)));ix={c:i for i,c in enumerate(ch)}
     o=['cues:'];ant=0
     for s,e,t in cues:
         L=t.split('|');assert len(L)<=2,t
+        if s>=baixo:        # cena da nave: escreve nas celulas do painel do jogo (x 64 a 255, linhas 224 a 239)
+            assert len(L)==1;w=sum(G[c][0] for c in t)-1;assert w<=157,t;x=145-w//2
+            a,z=quadro(s)-1,quadro(e);assert a>=ant-8,t;ant=z;CAIXAS.append((a,z,[(x,1,w)],0))
+            o.append(f' .word {a},{z}\n .byte 12,128,32,0\n .byte '+','.join(f'{c},{(q+8+2*(c&1))&255},{(q+8)>>8}' for c in range(4,16) for q in [PAINEL[c//2-2]]))
+            o.append(' .byte '+','.join(map(str,[0xfe,x,1]+[ix[c] for c in t]+[255])));continue
         cel=set();b=[];cx=[]
         for l,r in zip(L,[17] if len(L)==1 else [5,17]):
             w=sum(G[c][0] for c in l)-1;assert w<=240,(w,l);x=(256-w)//2;dx=0
-            if s>=baixo: assert w<=157,l;x=33+(158-w)//2;dx=16
             cel|={c+16*(r>=16) for c in range((x-1)//16,(x+w)//16+1)}
             cx.append((x+dx,r,w));b+=[0xfe,x,r]+[ix[c] for c in l]
         dy=3 if s in TAMPA and len(L)==2 else 0     # 3: alinha a faixa com a barra do jogo
-        a,z=quadro(s)-(1 if s>=baixo else 5),quadro(e);assert a>=ant-8,t;ant=z
+        a,z=quadro(s)-5,quadro(e);assert a>=ant-8,t;ant=z
         CAIXAS.append((a,z,[b_ for b_ in cx],dy));cel=sorted({x for c in cel for x in(c&~1,c|1)});
         if s in TAMPA: cel=[c+k for k in sorted({c&16 for c in cel}) for c in range(16)]
         P=vram(a,z,len(cel))
@@ -47,6 +52,13 @@ def dados(cues,quadro,vram,baixo=1e9):
         o.append(' .byte '+','.join(str(x>>8) for x in r))
     return '\n'.join(o)+'\n'
 VA,VB2=0x7000,0x7500
+def nave(f):
+    p=0x8bf3;n=f[p];L=[f[p+1+8*i:p+9+8*i] for i in range(n)]
+    I=lambda b:int.from_bytes(b,'little',signed=True)
+    r=next(e for e in L if e[4:6]==b'\x90\x03')      # sprite do painel em (192,64)
+    y,x=I(r[0:2])+32,I(r[2:4])-32
+    novo=b''.join(v.to_bytes(2,'little',signed=True) for v in(y,x))+b'\x30\x03'+b'\x80\x11'
+    return f'nave: .byte {n+1}\n'+''.join(' .byte '+','.join(map(str,e))+'\n' for e in L+[novo])
 def creditos():
     '''devolve asm: metasprites e celulas de cada letreiro'''
     o=[];T=[];
@@ -86,7 +98,7 @@ YTELA=64+206
 def monta(n,f,cues,quadro,wd,vram):
     c=CENAS[n];f=bytearray(f);B=0x4000
     open(wd+'/cfg.inc','w').write(f"HOOK_ORG=${c['org']:x}\nINIT_NEXT=${c['nxt']:x}\nCLRMASK=${c['mask']+1:x}\nRASTIDX=${c['rast']:x}\nSATB=$800\nYTELA={YTELA}\nPAL=9\nCRED={c['cred']}\nGH={GH}\nDATA_ORG=${c['data']:x}\nOP8_FIM=${c['fim']:x}\nOP_PROX=${c['prox']:x}\nLENTO={quadro(HANGAR)}\n")
-    open(wd+'/dados.inc','w').write(dados(cues,quadro,vram,HANGAR if c['cred'] else 1e9)+(creditos() if c['cred'] else ''))
+    open(wd+'/dados.inc','w').write(dados(cues,quadro,vram,HANGAR if c['cred'] else 1e9)+(creditos()+nave(f) if c['cred'] else ''))
     open(wd+'/l.cfg','w').write('MEMORY{C:start=0,size=$2000,file="c.bin";D:start=0,size=$4000,file="d.bin";}SEGMENTS{CODE:load=C,type=ro;DATA:load=D,type=rw;}')
     here=os.path.dirname(os.path.abspath(__file__))
     r=subprocess.run(["ca65","-g","-I",wd,"-o",wd+"/l.o","-l",wd+"/l.lst",here+"/legenda.s"],capture_output=True,text=True)
@@ -105,13 +117,9 @@ def monta(n,f,cues,quadro,wd,vram):
     assert f[c['mask']-B:c['mask']-B+2]==b'\x29\xbb'
     for a,o,l in c['pts']: pt(a,o,b'\x20'+w(lab[l])+(b'\xea' if len(o)==8 else b''))
     if c['cred']:
-        # painel de baixo da cena da nave (quadro 0x75): sobe 3 linhas, para a legenda caber na altura das outras
-        p=0x8bf3;k=0
-        for i in range(f[p]):
-            q=p+1+8*i
-            if (f[q+4]|f[q+5]<<8) in(0x280,0x2a0,0x390,0x3b0,0x380,0x3a0,0x3c0,0x3e0): f[q]-=3;k+=1
-        assert k==8
         pt(0x61bc+16,'4663',w(lab['op8']))
+        # quadro 0x75 (paineis da nave), copiado com um sprite a mais: quadriculado em x 32, linha 224, que falta no original
+        p=f[0x80ea]|f[0x80eb]<<8;assert p==0xcbf3;f[0x80ea:0x80ec]=w(lab['nave'])
         for q in CREDITOS: f[0x8000+q*2:0x8002+q*2]=w(lab[f'mq{q}'])
     return bytes(f)
 # ---- Modo 1: EDC/ECC
