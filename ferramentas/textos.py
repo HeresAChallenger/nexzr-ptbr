@@ -74,5 +74,49 @@ CREDITOS={
 }
 CRED_QUANDO={4:1150,5:1450,6:1750,7:2050}   # 2 e 3 sobem no inicio
 
+# antes da ultima batalha: Randy, Ray e Heckner (segundos da faixa 16)
+CHEFE=[
+(12.9,14.1,"Consegui?"),
+(14.7,16.7,"Ray, escaneie a nave."),
+(16.9,20.0,"Entendido.|Escaneando o alvo."),
+(21.0,22.2,"Varredura concluída."),
+(22.4,24.2,"Alvo totalmente destruído."),
+(24.4,26.7,"Não é mais o alvo prioritário."),
+(27.1,28.4,"Certo."),
+(28.8,30.3,"Vamos voltar à base."),
+(33.0,34.3,"O que foi, Ray?"),
+(34.4,37.7,"Projétil de alta energia chegando!|Vem daquela nave!"),
+(37.9,39.4,"O quê?!"),
+(40.0,41.9,"Aaaaah!"),
+(43.1,46.7,"Escudo danificado|até o nível 2."),
+(46.8,49.3,"Recuperação em 15 segundos."),
+(50.6,53.8,"Aquela máquina...|Ray, identifique-a, rápido!"),
+(53.9,55.2,"Entendido."),
+(55.3,59.5,"Identificação concluída.|Código XF3-10001B."),
+(59.6,63.6,"É a máquina que enfrentamos|há três anos, perto da Luna Six."),
+(64.1,65.4,"É ele..."),
+(65.8,67.7,"O mesmo daquele dia..."),
+(69.2,70.5,"Hã?"),
+(70.9,73.3,"Transmissão a laser.|Colocando no monitor."),
+(74.0,80.6,"Ora, ora... Então ainda restava|um sobrevivente da Slasher."),
+(81.9,88.6,"Mas um ataque desses não vai|acabar com os meus planos."),
+(89.1,91.3,"Seus planos?!"),
+(91.8,93.4,"Isso mesmo."),
+(93.6,99.2,"O plano de expurgar a humanidade|com as minhas próprias mãos."),
+(99.5,102.9,"Quem é você, afinal?!"),
+(106.3,107.7,"Eu?"),
+(108.6,110.7,"Eu sou Deus."),
+(111.0,114.5,"Enviado pela vontade|do grande universo."),
+(114.8,117.9,"Deus?! Que absurdo|é esse?"),
+(118.0,120.8,"Ray, cancelador inercial|na potência máxima!"),
+(120.9,122.4,"Entendido."),
+(122.6,126.1,"Acha que pode|vencer um deus?"),
+(127.2,129.9,"Não importa quem você seja,|eu não vou perdoar!"),
+(130.0,135.3,"Vou vingar a Shyldie|aqui e agora!"),
+(135.6,137.4,"Ser inferior!"),
+(137.7,142.6,"Sinta todo o poder de um deus!"),
+(143.6,145.1,"Vamos lá!"),
+]
+
 # falas sobre barras feitas com sprites do jogo: a faixa do texto leva fundo preto, igual ao da barra
-TAMPA={112.5,43.2}
+TAMPA={112.5,43.2,50.6,53.9,55.3,59.6}

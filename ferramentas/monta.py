@@ -28,11 +28,12 @@ def dados(cues,quadro,vram,baixo=1e9):
             if s>=baixo: assert w<=157,l;x=33+(158-w)//2;dx=16
             cel|={c+16*(r>=16) for c in range((x-1)//16,(x+w)//16+1)}
             cx.append((x+dx,r,w));b+=[0xfe,x,r]+[ix[c] for c in l]
+        dy=5 if s>=baixo else 3 if s in TAMPA and len(L)==2 else 0     # 3: alinha a faixa com a barra do jogo
         a,z=quadro(s)-5,quadro(e);assert a>=ant-8,t;ant=z
-        CAIXAS.append((a,z,[b_ for b_ in cx],5 if s>=baixo else 0));cel=sorted({x for c in cel for x in(c&~1,c|1)});
+        CAIXAS.append((a,z,[b_ for b_ in cx],dy));cel=sorted({x for c in cel for x in(c&~1,c|1)});
         if s in TAMPA: cel=[c+k for k in sorted({c&16 for c in cel}) for c in range(16)]
         P=vram(a,z,len(cel))
-        o.append(f' .word {a},{z}\n .byte {len(cel)},{5 if s>=baixo else 0},{32+dx},{255 if s in TAMPA else 0}\n .byte '+','.join(f'{c},{p*2&255},{p*2>>8}' for c,p in zip(cel,P)))
+        o.append(f' .word {a},{z}\n .byte {len(cel)},{dy},{32+dx},{255 if s in TAMPA else 0}\n .byte '+','.join(f'{c},{p*2&255},{p*2>>8}' for c,p in zip(cel,P)))
         o.append(' .byte '+','.join(map(str,b+[255])))
     o+=[' .word $ffff','wid: .byte '+','.join(str(G[c][0]) for c in ch)]
     o+=['glo:']+[f' .byte <(gd+{i*GH})' for i in range(len(ch))]+['ghi:']+[f' .byte >(gd+{i*GH})' for i in range(len(ch))]+['gd:']
@@ -78,7 +79,9 @@ CENAS={
 10:dict(org=0x5880,lim=0x6000,data=0x9014,nxt=0x60b8,mask=0x4fb0,rast=0x4f68,cred=1,fim=0x653f,prox=0x61b4,
   pts=[(0x6067,'20b860','init'),(0x6105,'20c045','vb'),(0x4e5b,'9c684f','vi'),(0x6c4f,'641aa031','hook')]),
 8:dict(org=0x5600,lim=0x6000,data=0x8b44,nxt=0x76cf,mask=0x4fd0,rast=0x4f88,cred=0,fim=0,prox=0,
-  pts=[(0x603f,'20cf76','init'),(0x7715,'20c045','vb'),(0x4e7b,'9c884f','vi'),(0x773c,'20df62','cena')])}
+  pts=[(0x603f,'20cf76','init'),(0x7715,'20c045','vb'),(0x4e7b,'9c884f','vi'),(0x773c,'20df62','cena')]),
+11:dict(org=0x5b40,lim=0x6000,data=0x7700,nxt=0x60a4,mask=0x4fb0,rast=0x4f68,cred=0,fim=0,prox=0,
+  pts=[(0x605f,'20a460','init'),(0x60f1,'20c045','vb'),(0x4e5b,'9c684f','vi'),(0x694a,'641aa031','hook')])}
 YTELA=64+206
 def monta(n,f,cues,quadro,wd,vram):
     c=CENAS[n];f=bytearray(f);B=0x4000

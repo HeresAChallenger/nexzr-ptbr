@@ -2,7 +2,7 @@
 
 Tradução de fãs de **Nexzr** (Inter State / Naxat Soft, 1992), com acentos e cedilha. A abertura, que no original é só falada em japonês, ganhou legendas.
 
-> **Status: beta 2.** A abertura, a decolagem, os menus e os créditos finais estão em português. Outras partes ainda não foram traduzidas; veja a lista abaixo. Se você jogar, [relate o que encontrar](../../issues/new/choose).
+> **Status: versão 1.0.** Todas as cenas com história, os menus e os créditos finais estão em português. Os avisos falados durante as fases ainda não têm legenda. Se você jogar, [relate o que encontrar](../../issues/new/choose).
 
 ![Cenas da abertura e da decolagem com legendas em português](docs/imagens/amostra.png)
 
@@ -10,16 +10,19 @@ Tradução de fãs de **Nexzr** (Inter State / Naxat Soft, 1992), com acentos e 
 
 - **Abertura:** legendas nas falas e na narração, e letreiros da equipe
 - **Decolagem:** legendas na conversa de Randy com o computador e nos avisos do hangar
+- **Antes do último chefe:** legendas em toda a cena
 - **Menus:** tela de título e opções
 - **Créditos finais:** funções em português e nomes em letras latinas
 
 ## O que falta
 
-- Legendas da cena do último chefe
-- Outros avisos falados durante o jogo
-- Textos das fases, como STAGE 1, e o MISSION COMPLETE depois dos créditos
+- Avisos falados durante as fases
 
-As vozes continuam em japonês. As falas da abertura e da decolagem foram transcritas de ouvido, com ajuda de reconhecimento de voz, e podem ter erros. Vários nomes da equipe estão em kanji e aceitam mais de uma leitura; usamos a mais provável. Se você conhece a leitura certa, [avise](../../issues/new/choose).
+STAGE, START, GAME OVER e MISSION COMPLETE já são em inglês no original e ficaram como estavam.
+
+As vozes continuam em japonês. As falas foram transcritas com reconhecimento de voz e podem ter erros. Vários nomes da equipe estão em kanji e aceitam mais de uma leitura; usamos a mais provável.
+
+**Entende japonês ou conhece bem o jogo?** Veja as [falas para revisar](docs/falas-para-revisar.md). As duas principais são o código da máquina inimiga e o nome da nave destruída, na cena antes do último chefe.
 
 ## O que você precisa
 
@@ -30,16 +33,16 @@ Só duas faixas mudam. A 23 é uma cópia de segurança dos dados que já existe
 | | Tamanho | SHA-256 |
 |---|---|---|
 | Faixa 02 original | 6.378.624 bytes | `2c9ec405eace6177c8c42a7f35061c5cbb516dd0d9f2001b9d9288efeb4c88ed` |
-| Faixa 02 em português (beta 2) | 6.378.624 bytes | `1ccbfee7973233c0565f4d979387492f278fb96fd646ba4ae3c4765be19c4e77` |
+| Faixa 02 em português (versão 1.0) | 6.378.624 bytes | `04865d092783325fefe05004804f4de53acbecc8036babbbf64eef61323083aa` |
 | Faixa 23 original | 6.028.176 bytes | `f1eacc69740e431198f60d0639be406ded6fa59f2accc92eea3fa091d5622fb3` |
-| Faixa 23 em português (beta 2) | 6.028.176 bytes | `25e4a03f285cc8d768b82885d17a1b1ec49b5a06dc1ccc2161d64cda8b3f003e` |
+| Faixa 23 em português (versão 1.0) | 6.028.176 bytes | `cb67181ac988d55f4ded419987c0bc9bf357b2c06d0e2438398d65347750c104` |
 
 O patch não foi feito para a versão Nexzr Special nem para imagens em arquivo único ou `.chd`.
 
 ## Como aplicar
 
-1. Faça uma cópia da pasta do jogo **sem tradução** e trabalhe na cópia. Se você usava a beta 1, comece de novo pelas faixas originais.
-2. Baixe [`Nexzr-ptbr-beta2-faixa02.bps`](patch/Nexzr-ptbr-beta2-faixa02.bps) e [`Nexzr-ptbr-beta2-faixa23.bps`](patch/Nexzr-ptbr-beta2-faixa23.bps).
+1. Faça uma cópia da pasta do jogo **sem tradução** e trabalhe na cópia. Se você usava uma beta, comece de novo pelas faixas originais.
+2. Baixe [`Nexzr-ptbr-v1.0-faixa02.bps`](patch/Nexzr-ptbr-v1.0-faixa02.bps) e [`Nexzr-ptbr-v1.0-faixa23.bps`](patch/Nexzr-ptbr-v1.0-faixa23.bps).
 3. Abra o [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) no navegador ou o Floating IPS (Flips) no computador.
 4. Aplique o patch da faixa 02 em `NEXZR (Japan) (Track 02).bin` e o da faixa 23 em `NEXZR (Japan) (Track 23).bin`.
 5. Coloque os dois resultados no lugar dos originais, **com os mesmos nomes**, e abra o `.cue` de sempre.
@@ -54,6 +57,7 @@ O jogo é Super CD-ROM² e precisa da System Card 3.0 ou de um console que já a
 |---|---|---|---|
 | Abertura, decolagem e tela de título | Sim | Sim | Sim |
 | Fase 1 | Sim, na beta 1 | Sim, na beta 1 | Só o começo |
+| Cena antes do último chefe | Em teste | Em teste | Sim, indo direto para a cena |
 | Tela de opções | Sem registro | Sem registro | Sim |
 | Créditos finais | Não | Não | Sim, indo direto para a cena |
 | Partida do começo ao fim | Não | Não | Não |

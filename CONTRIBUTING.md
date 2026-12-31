@@ -6,11 +6,15 @@ Use um dos [formulários](../../issues/new/choose). Um erro por relato facilita 
 
 **Não envie o jogo, a BIOS nem links para eles**, em relatos ou em pull requests. Capturas de tela podem.
 
+## Ajudar com o japonês
+
+Algumas falas ficaram em dúvida. Elas estão em [falas para revisar](docs/falas-para-revisar.md).
+
 ## Corrigir um texto
 
 Os textos ficam na pasta `ferramentas`:
 
-- `textos.py`: legendas da abertura e da decolagem (início e fim em segundos das faixas 17 e 15 do CD; `|` quebra a linha) e letreiros da equipe
+- `textos.py`: legendas da abertura, da decolagem e da cena antes do último chefe (início e fim em segundos das faixas 17, 15 e 16 do CD; `|` quebra a linha) e letreiros da equipe
 - `menus.py`: tela de título e opções
 - `fim.py`: créditos finais
 

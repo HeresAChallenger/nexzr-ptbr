@@ -2,7 +2,7 @@
 A pasta do jogo deve ter os arquivos "NEXZR (Japan) (Track 02).bin" e "(Track 23).bin" originais."""
 import sys,os,json,bisect,tempfile
 from monta import monta,grava,setor
-from textos import INTRO,DECOLAGEM
+from textos import INTRO,DECOLAGEM,CHEFE
 from menus import menus
 from fim import fim
 if len(sys.argv)!=3: sys.exit(__doc__)
@@ -15,7 +15,7 @@ assert setor(s,s[16:2064])==s,'faixa 02 inesperada'
 def js(n): return json.load(open(os.path.join(AQUI,n)))
 LIVRE=js('vram.json')
 # padroes que o jogo regrava com o mesmo conteudo (nao aparecem em vram.json): primeiro, ultimo, quadro
-REGRAVA={10:((0xe0,0xff,5615),(0xe0,0xff,5627))}
+REGRAVA={10:((0xe0,0xff,5615),(0xe0,0xff,5627)),11:((0x140,0x1bf,3075),)}
 def cena(n,cues,arq,tempo):
     tab=js(tempo);q=lambda t:bisect.bisect_left(tab,t*75)     # segundos da faixa de CD -> quadro da cena
     def vram(a,z,k):
@@ -27,9 +27,10 @@ def cena(n,cues,arq,tempo):
     with tempfile.TemporaryDirectory() as d: return monta(n,arq,cues,q,d,vram)
 intro=cena(10,INTRO,ler(0x6a2,0x64),'tempo10.json')
 titulo=menus(cena(8,DECOLAGEM,ler(0x522,0x61),'tempo15.json'))
+chefe=cena(11,CHEFE,ler(0x742,0x74),'tempo16.json')
 import monta as _m
 if os.environ.get("CAIXAS"): json.dump(_m.CAIXAS,open(os.environ["CAIXAS"],"w"))
-partes=((0x6a2,intro),(0x522,titulo),(0x5e2,fim(ler(0x5e2,0x49))))
+partes=((0x6a2,intro),(0x522,titulo),(0x742,chefe),(0x5e2,fim(ler(0x5e2,0x49))))
 os.makedirs(sai,exist_ok=True)
 for t in(2,23):
     r=raw[t];n=0
