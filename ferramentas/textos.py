@@ -72,7 +72,7 @@ CREDITOS={
 6:[(-8,"Direção","Takashi Yamashita")],
 7:[(-8,"Música","Katsuya Yoneda")],
 }
-CRED_QUANDO={4:1150,5:1450,6:1750,7:2050}   # 2 e 3 sobem no inicio
+CRED_QUANDO={4:910,5:1205,6:1500,7:1800}   # 2 e 3 sobem no inicio; os outros, com o letreiro anterior na tela (o do mesmo espaco ja sumiu)
 
 # antes da ultima batalha: Randy, Ray e Heckner (segundos da faixa 16)
 CHEFE=[

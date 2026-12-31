@@ -17,6 +17,7 @@ Os textos ficam na pasta `ferramentas`:
 - `textos.py`: legendas da abertura, da decolagem e da cena antes do último chefe (início e fim em segundos das faixas 17, 15 e 16 do CD; `|` quebra a linha) e letreiros da equipe
 - `menus.py`: tela de título e opções
 - `fim.py`: créditos finais
+- `missao.py`: "MISSÃO CUMPRIDA"
 
 ## Gerar as faixas e os patches
 

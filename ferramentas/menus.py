@@ -30,8 +30,9 @@ def menus(f):
     # jsr 46f5; sobe 3 tiles em $1d00; desliga a legenda da cena anterior
     leg=b'\x9c\x09\x2d\xa9\xbb\x8d\xd1\x4f'
     c=b'\x20\xf5\x46\x03\x00\x13\x00\x23\x1d\x03\x02\xe3'+w(da)+w(2)+w(len(acc))+leg+b'\x60'
-    for a,d in((code,c),(dn,niv),(da,acc)):
+    for a,d in((code,c),(dn,niv),(da,acc),(X+0x56,b'\0\6')):
         assert set(f[a-B:a-B+len(d)])<={0,255};f[a-B:a-B+len(d)]=d
     pt(0x60a1,'20f546',b'\x20'+w(code))
     pt(0x68b4,'13f6',b'\x13\xf5');pt(0x68bf,'a905',b'\xa9\x06');pt(0x68c2,'bdd668',b'\xbd'+w(dn));pt(0x68d3,'00060c',bytes([0,7,14]))
+    pt(0x6907,'bdd368',b'\xbd'+w(X+0x56))     # NORMAL/ARCADE usava a mesma tabela da dificuldade
     return bytes(f)

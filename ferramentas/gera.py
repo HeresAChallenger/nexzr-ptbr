@@ -5,6 +5,7 @@ from monta import monta,grava,setor
 from textos import INTRO,DECOLAGEM,CHEFE
 from menus import menus
 from fim import fim
+from missao import missao
 if len(sys.argv)!=3: sys.exit(__doc__)
 ent,sai=sys.argv[1:];NOME='NEXZR (Japan) (Track %02d).bin';AQUI=os.path.dirname(os.path.abspath(__file__))
 if os.path.realpath(ent)==os.path.realpath(sai): sys.exit('A saida precisa ser outra pasta.')
@@ -30,7 +31,7 @@ titulo=menus(cena(8,DECOLAGEM,ler(0x522,0x61),'tempo15.json'))
 chefe=cena(11,CHEFE,ler(0x742,0x74),'tempo16.json')
 import monta as _m
 if os.environ.get("CAIXAS"): json.dump(_m.CAIXAS,open(os.environ["CAIXAS"],"w"))
-partes=((0x6a2,intro),(0x522,titulo),(0x742,chefe),(0x5e2,fim(ler(0x5e2,0x49))))
+partes=((0x6a2,intro),(0x522,titulo),(0x742,chefe),(0x5e2,missao(fim(ler(0x5e2,0x49)))))
 os.makedirs(sai,exist_ok=True)
 for t in(2,23):
     r=raw[t];n=0

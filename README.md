@@ -12,13 +12,13 @@ Tradução de fãs de **Nexzr** (Inter State / Naxat Soft, 1992), com acentos e 
 - **Decolagem:** legendas na conversa de Randy com o computador e nos avisos do hangar
 - **Antes do último chefe:** legendas em toda a cena
 - **Menus:** tela de título e opções
-- **Créditos finais:** funções em português e nomes em letras latinas
+- **Créditos finais:** funções em português e nomes em letras latinas, e "MISSÃO CUMPRIDA" no fim
 
 ## O que falta
 
 - Avisos falados durante as fases
 
-STAGE, START, GAME OVER e MISSION COMPLETE já são em inglês no original e ficaram como estavam.
+STAGE, START e GAME OVER já são em inglês no original e ficaram como estavam.
 
 As vozes continuam em japonês. As falas foram transcritas com reconhecimento de voz e podem ter erros. Vários nomes da equipe estão em kanji e aceitam mais de uma leitura; usamos a mais provável.
 
@@ -33,9 +33,9 @@ Só duas faixas mudam. A 23 é uma cópia de segurança dos dados que já existe
 | | Tamanho | SHA-256 |
 |---|---|---|
 | Faixa 02 original | 6.378.624 bytes | `2c9ec405eace6177c8c42a7f35061c5cbb516dd0d9f2001b9d9288efeb4c88ed` |
-| Faixa 02 em português (versão 1.0) | 6.378.624 bytes | `04865d092783325fefe05004804f4de53acbecc8036babbbf64eef61323083aa` |
+| Faixa 02 em português (versão 1.0) | 6.378.624 bytes | `dbd840fc0e6bba09166418b79683736fc1af35d7e77744487a5804d07f3cbef3` |
 | Faixa 23 original | 6.028.176 bytes | `f1eacc69740e431198f60d0639be406ded6fa59f2accc92eea3fa091d5622fb3` |
-| Faixa 23 em português (versão 1.0) | 6.028.176 bytes | `cb67181ac988d55f4ded419987c0bc9bf357b2c06d0e2438398d65347750c104` |
+| Faixa 23 em português (versão 1.0) | 6.028.176 bytes | `d4be6e007c399db7ba694ce7d728bec711bf729721a1a571d52a50cc39aa56f0` |
 
 O patch não foi feito para a versão Nexzr Special nem para imagens em arquivo único ou `.chd`.
 

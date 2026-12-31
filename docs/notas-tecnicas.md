@@ -9,4 +9,5 @@
 - **VRAM (`vram.json`):** padrões livres em cada trecho das cenas, medidos no emulador. `REGRAVA`, em `gera.py`, lista os que o jogo regrava com o mesmo conteúdo, que a medição não vê.
 - **Menus (`menus.py`):** mapas de blocos em `0xa000` e `0xa740` do arquivo. Õ, Ç e Í ocupam os blocos `0x1d0` a `0x1d2`.
 - **Créditos finais (`fim.py`, `sombra.s`):** lista em `$74a0`, contorno em `$5310`, metasprites `0x06` a `0x44`. As linhas já vão desenhadas, em vez de usar a fonte da BIOS. Cada registro carrega a linha seguinte e mostra a anterior. A VRAM `$1000-$2FFF` funciona como anel, e o programa confere que nenhuma linha visível é sobrescrita.
+- **MISSÃO CUMPRIDA (`missao.py`):** cada letra é um sprite de 16x16. Ã, U, R, D e A não existem no original; o programa as desenha e as envia à VRAM quando o cursor aparece.
 - **ca65:** use `a:$0002` para acessar o VDC; sem o `a:`, o montador troca por página zero.
