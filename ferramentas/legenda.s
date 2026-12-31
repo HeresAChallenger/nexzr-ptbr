@@ -101,10 +101,30 @@ hook:   inc clk
         cmp endt
         bcc @2
 @off:   stz show
+.if CRED
+@2:     ldx #1              ; na cena do desenho da nave cada passo do roteiro dura varios
+        lda clk+1           ; quadros: adianta o trabalho para a fala nao atrasar
+        cmp #>LENTO
+        bcc @v
+        bne @m
+        lda clk
+        cmp #<LENTO
+        bcc @v
+@m:     ldx #5
+@v:     phx
+        lda st
+        asl a
+        tax
+        jsr disp
+        plx
+        dex
+        bne @v
+.else
 @2:     lda st
         asl a
         tax
         jsr disp
+.endif
 .if CRED
         jsr cred
 .endif

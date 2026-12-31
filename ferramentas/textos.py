@@ -40,8 +40,8 @@ INTRO=[
 (203.0,204.6,"Três anos depois..."),
 (204.7,206.5,"Ficou pronto um sistema capaz"),
 (206.6,208.4,"de enfrentar as armas deles."),
-(208.5,211.0,"Fui voluntário na operação"),
-(211.1,214.6,"contra a força principal."),
+(208.5,210.3,"Fui voluntário na operação"),
+(210.4,214.6,"contra a força principal."),
 ]
 HANGAR=202   # a partir daqui o texto fica embaixo dos paineis, em uma linha so (limite de sprites por linha)
 # decolagem: Randy, Ray e os avisos do hangar (segundos da faixa 15)

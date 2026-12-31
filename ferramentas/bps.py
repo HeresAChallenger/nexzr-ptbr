@@ -18,7 +18,7 @@ def cria(a, b):
         j = i
         while j < len(b) and igual(j): j += 1
         if j - i >= 4: solta(); o.extend(num((j - i - 1) << 2)); i = j; continue
-        k = a.find(b[i:i + 10]) if len(b) - i >= 10 and len(set(b[i:i + 10])) > 2 else -1
+        k = a.find(b[i:i + 10], max(0, i - 300000), i + 300000) if len(b) - i >= 10 and len(set(b[i:i + 10])) > 2 else -1
         if k >= 0:                                  # trecho movido: só aponta para a ROM original
             j = 10
             while i + j < len(b) and k + j < len(a) and b[i + j] == a[k + j]: j += 1

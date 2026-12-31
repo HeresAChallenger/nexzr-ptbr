@@ -2,7 +2,7 @@
 
 Tradução de fãs de **Nexzr** (Inter State / Naxat Soft, 1992), com acentos e cedilha. A abertura, que no original é só falada em japonês, ganhou legendas.
 
-> **Status: versão 1.0.** Todas as cenas com história, os menus e os créditos finais estão em português. Os avisos falados durante as fases ainda não têm legenda. Se você jogar, [relate o que encontrar](../../issues/new/choose).
+> **Status: versão 1.0.1.** Todas as cenas com história, os menus e os créditos finais estão em português. Os avisos falados durante as fases ainda não têm legenda. Se você jogar, [relate o que encontrar](../../issues/new/choose).
 
 ![Cenas da abertura e da decolagem com legendas em português](docs/imagens/amostra.png)
 
@@ -33,16 +33,16 @@ Só duas faixas mudam. A 23 é uma cópia de segurança dos dados que já existe
 | | Tamanho | SHA-256 |
 |---|---|---|
 | Faixa 02 original | 6.378.624 bytes | `2c9ec405eace6177c8c42a7f35061c5cbb516dd0d9f2001b9d9288efeb4c88ed` |
-| Faixa 02 em português (versão 1.0) | 6.378.624 bytes | `dbd840fc0e6bba09166418b79683736fc1af35d7e77744487a5804d07f3cbef3` |
+| Faixa 02 em português (versão 1.0.1) | 6.378.624 bytes | `b631a2074d27605b635e0b01537811dddd65fe322bc6bde0a28726a41483524e` |
 | Faixa 23 original | 6.028.176 bytes | `f1eacc69740e431198f60d0639be406ded6fa59f2accc92eea3fa091d5622fb3` |
-| Faixa 23 em português (versão 1.0) | 6.028.176 bytes | `d4be6e007c399db7ba694ce7d728bec711bf729721a1a571d52a50cc39aa56f0` |
+| Faixa 23 em português (versão 1.0.1) | 6.028.176 bytes | `52a0fd62b455a23efe33e6110d9d0c77ff3bb22c686264d86bcca20f91113fff` |
 
 O patch não foi feito para a versão Nexzr Special nem para imagens em arquivo único ou `.chd`.
 
 ## Como aplicar
 
-1. Faça uma cópia da pasta do jogo **sem tradução** e trabalhe na cópia. Se você usava uma beta, comece de novo pelas faixas originais.
-2. Baixe [`Nexzr-ptbr-v1.0-faixa02.bps`](patch/Nexzr-ptbr-v1.0-faixa02.bps) e [`Nexzr-ptbr-v1.0-faixa23.bps`](patch/Nexzr-ptbr-v1.0-faixa23.bps).
+1. Faça uma cópia da pasta do jogo **sem tradução** e trabalhe na cópia. Se você já usava outra versão da tradução, comece de novo pelas faixas originais.
+2. Baixe [`Nexzr-ptbr-v1.0.1-faixa02.bps`](patch/Nexzr-ptbr-v1.0.1-faixa02.bps) e [`Nexzr-ptbr-v1.0.1-faixa23.bps`](patch/Nexzr-ptbr-v1.0.1-faixa23.bps).
 3. Abra o [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/) no navegador ou o Floating IPS (Flips) no computador.
 4. Aplique o patch da faixa 02 em `NEXZR (Japan) (Track 02).bin` e o da faixa 23 em `NEXZR (Japan) (Track 23).bin`.
 5. Coloque os dois resultados no lugar dos originais, **com os mesmos nomes**, e abra o `.cue` de sempre.
